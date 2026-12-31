@@ -1,6 +1,8 @@
 # Strömlöst
 
-Ett mysryligt spel i förstaperson, i webbläsaren. Snöstormen har tagit strömmen, något har vaknat i bastun och det äter säkringar. Håll ut till klockan sex.
+Ett mysryligt spel i förstaperson, i webbläsaren. Snöstormen har tagit strömmen, något har vaknat i mörkret och det äter säkringar. Håll ut till klockan sex.
+
+Det finns fyra svårighetsgrader: Lätt, Normal, Svår och Mardröm. Varelsen dyker upp i ett slumpat mörkt rum.
 
 - Tänd, släck och byt säkringar vid dosorna på väggarna.
 - Dela husbatteriet mellan lamporna, värmepumpen och billaddaren.

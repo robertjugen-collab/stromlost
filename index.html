@@ -64,6 +64,7 @@ h1,h2,p{margin:0}
 #card li svg{width:28px;height:28px}
 #go{width:100%;min-height:60px;border-radius:16px;background:var(--lamp);color:#2a1020;font-weight:700;font-size:21px;box-shadow:0 5px 0 #a35638}
 #go{position:sticky;bottom:12px;z-index:1}#keys,#best{color:var(--mut);font-size:15px;margin-top:14px;text-align:center}
+#niva{border:0;margin:0 0 16px;padding:0;min-width:0}#niva[hidden]{display:none}#niva legend{font-weight:700;padding:0;margin-bottom:8px}#niva div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#niva label{position:relative;display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--line);font-weight:700;font-size:15px;cursor:pointer}#niva input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#niva label:has(:checked){background:var(--eye);color:#1a1230}#niva label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}#nivt{font-size:15px;color:var(--mut);margin-top:8px}
 #homey{background:var(--panel);border-radius:16px;padding:12px;margin:0 0 16px}
 #homey button{width:100%;min-height:48px;border-radius:12px;background:var(--line);font-weight:700}#homey button[aria-pressed=true]{background:var(--eye);color:#1a1230}#homey button:disabled{opacity:.5;cursor:default}
 #hstat{font-size:15px;color:var(--mut);margin-top:8px}#hback{margin-top:8px}
@@ -95,8 +96,9 @@ h1,h2,p{margin:0}
 <div id="joy" hidden><i></i></div>
 <div id="card"><div>
   <h1 id="ttl">Strömlöst</h1>
-  <p class="lead" id="lead">Snöstormen har tagit strömmen. Något har vaknat i bastun, och det äter säkringar. Håll ut till klockan sex.</p>
+  <p class="lead" id="lead">Snöstormen har tagit strömmen. Något har vaknat i mörkret, och det äter säkringar. Håll ut till klockan sex.</p>
   <div id="stars" hidden></div>
+  <fieldset id="niva"><legend>Svårighetsgrad</legend><div></div><p id="nivt" role="status"></p></fieldset>
   <div id="homey"><button id="huse" aria-pressed="false" disabled>Riktiga lampor: av</button><div id="hblx" hidden><label for="hfx">Blixtrande lampor</label><select id="hfx"><option value="av">Av</option><option value="slow">Långsamt</option><option value="normal">Normalt</option><option value="fast">Snabbt</option></select><p>Blinkande ljus kan utlösa epileptiska anfall. Välj Av om någon i rummet är känslig.</p></div><p id="hstat" role="status">Vill du att dina riktiga lampor följer spelet? Anslut din Homey nedan.</p><button id="hback" hidden>Återställ lamporna</button>
   <details id="hset"><summary>Homey-inställningar</summary><form id="hform"><label for="hadr">Homeys IP-adress</label><input id="hadr" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="192.168.1.50"><label for="hkey">API-nyckel</label><input id="hkey" type="password" autocomplete="off" spellcheck="false"><button id="hgo">Anslut</button></form><p>Kräver Homey Pro och att du är på samma nät. Adress och nyckel sparas bara i den här webbläsaren och skickas bara till din Homey.</p><div id="hlist" hidden></div><button id="hglom" hidden>Glöm min Homey</button></details>
   <details id="lset" hidden><summary>Högtalare</summary><button id="hlju" aria-pressed="false">Ljud i högtalarna: av</button><p>Varelsen hörs i rummet där den är. Är den i rummet bredvid hörs den svagt.</p><div id="lhog"></div><label for="lvol">Volym <output id="lvut" for="lvol"></output></label><input id="lvol" type="range" min="1" max="30" value="10"><label for="lval">Provljud</label><select id="lval"></select><p id="lstat" role="status"></p></details></div>
@@ -213,10 +215,16 @@ const S={click:x=>hiss(.05,.5,2600,x),on:x=>{hiss(.05,.5,2600,x);tone(520,.18,.0
 /* ---------- Speltillstånd ---------- */
 const HOUR=36,CAP=[8,8,7,7,6,6,5],SPOTS=ROOMS.map(r=>{const o=[];for(let i=0;i<free.length;i++){const x=GX+i%GW*CS,y=GY+(i/GW|0)*CS;if(free[i]&&inPoly(x,y,r.p))o.push([x,y])}return o});
 let G;
+/* fart, gömtid, gnagtid, syn, överlasttid, säkringar från start, sekunder mellan säkringar, mod, minsta avstånd när den dyker upp */
+const NIVA={latt:{n:'Lätt',v:.85,vila:1.4,gnag:7,syn:.8,last:12,fuse:5,ny:10,mod:4,av:340,t:'Varelsen är långsam och du har fyra mod.'},
+ normal:{n:'Normal',v:1,vila:1,gnag:5,syn:1,last:9,fuse:4,ny:13,mod:3,av:260,t:'Som spelet är tänkt.'},
+ svar:{n:'Svår',v:1.15,vila:.7,gnag:4,syn:1.2,last:7,fuse:3,ny:16,mod:3,av:220,t:'Varelsen är snabbare, gnager fortare och kommer oftare.'},
+ mar:{n:'Mardröm',v:1.3,vila:.45,gnag:3.2,syn:1.4,last:5,fuse:2,ny:20,mod:2,av:180,cap:-1,t:'Två mod, få säkringar, svagare batteri och nästan ingen vila.'}};
+let niva='normal';try{const v=JSON.parse(localStorage.getItem('sl3-niva'));if(Object.hasOwn(NIVA,v))niva=v}catch(e){}
 function fresh(){
-  G={on:false,over:false,t:0,hour:0,temp:20,car:20,mod:3,fuse:4,hp:true,ev:false,main:true,overT:0,load:0,cap:8,seen:{},
+  const N=NIVA[niva];G={N,niva,on:false,over:false,t:0,hour:0,temp:20,car:20,mod:N.mod,fuse:N.fuse,hp:true,ev:false,main:true,overT:0,load:0,cap:8+(N.cap||0),seen:{},
    p:{x:842,y:800,a:-Math.PI/2,b:0,v:0,w:0,torch:true,bat:1,safe:0},job:null,near:null,items:[],nextItem:10,sparks:[],
-   e:{x:240,y:350,s:'hide',t:9,path:null,k:0,ex:0,g:0,tick:0,tgt:null,a:0,home:true},shake:0,grab:0,beat:0,creak:12};
+   e:{x:240,y:350,s:'hide',t:rnd(7,11)*N.vila,path:null,k:0,ex:0,g:0,tick:0,tgt:null,a:0,last:null},shake:0,grab:0,beat:0,creak:12};
   for(const r of LIT){r.on=['hall','skap','fonster','bad'].includes(r.id);r.broke=false;r.k=r.on?1:0;r.fl=0}
 }
 fresh();
@@ -240,10 +248,11 @@ function act(){
   setRoom(r,!r.on);S[r.on?'on':'off'](r.b);
 }
 function hide(t){const e=G.e;e.s='hide';e.t=t;e.path=null;e.ex=0;e.g=0;e.tgt=null}
-function emerge(){
-  const e=G.e,pr=roomAt(G.p.x,G.p.y);let c=ROOMS.filter(r=>!roomLit(r)&&r!==pr);if(e.home||!c.length)c=[R.bastu];e.home=false;
-  const far=c.filter(r=>{const s=SPOTS[ROOMS.indexOf(r)][0];return hyp(s[0]-G.p.x,s[1]-G.p.y)>260});
-  const r=pick(far.length?far:c),s=pick(SPOTS[ROOMS.indexOf(r)]);e.x=s[0];e.y=s[1];e.s='sneak';e.path=null;e.k=0;e.ex=0;e.wait=rnd(.6,1.6);S.creak(e);
+function emerge(){ // ett slumpat mörkt rum, aldrig samma två gånger i rad och aldrig alldeles intill spelaren
+  const e=G.e,p=G.p,pr=roomAt(p.x,p.y),dark=ROOMS.filter(r=>r!==pr&&!roomLit(r)),ej=dark.filter(r=>r!==e.last),
+   val=c=>c.map(r=>({r,s:SPOTS[ROOMS.indexOf(r)].filter(q=>hyp(q[0]-p.x,q[1]-p.y)>G.N.av)})).filter(o=>o.s.length);
+  let c=val(ej);if(!c.length)c=val(dark);if(!c.length)c=val(ROOMS.filter(r=>r!==pr));
+  const o=pick(c),q=pick(o.s);e.last=o.r;e.x=q[0];e.y=q[1];e.s='sneak';e.path=null;e.k=0;e.ex=0;e.tgt=null;e.wait=rnd(.6,1.6);S.creak(e);
 }
 function follow(e,v,dt){if(!e.path||!e.path.length)return true;let m=v*dt;while(m>0&&e.path.length){const q=e.path[0],dx=q[0]-e.x,dy=q[1]-e.y,d=hyp(dx,dy);if(d<=m){e.x=q[0];e.y=q[1];m-=d;e.path.shift()}else{e.x+=dx/d*m;e.y+=dy/d*m;e.a=Math.atan2(dy,dx);m=0}}return!e.path.length}
 function lit(e){ // träffas varelsen av ficklampan?
@@ -253,28 +262,28 @@ function lit(e){ // träffas varelsen av ficklampan?
 function creature(dt){
   const e=G.e,p=G.p,pr=roomAt(p.x,p.y),d=hyp(e.x-p.x,e.y-p.y),h=G.t/HOUR;
   if(e.s==='hide'){e.t-=dt;if(e.t<=0)emerge();return}
-  if(lit(e)){e.ex+=dt;if(e.ex>.42){S.eek(e);puff(e.x,e.y,'#2b1c46',14);G.shake=.15;once('scare','Den slank in i ventilationen. Den kommer tillbaka där det är mörkt.');hide(rnd(7,10)-h*.45);return}}else e.ex=Math.max(0,e.ex-dt);
+  if(lit(e)){e.ex+=dt;if(e.ex>.42){S.eek(e);puff(e.x,e.y,'#2b1c46',14);G.shake=.15;once('scare','Den slank in i ventilationen. Den kommer tillbaka där det är mörkt.');hide((rnd(7,10)-h*.45)*G.N.vila);return}}else e.ex=Math.max(0,e.ex-dt);
   const dark=!roomLit(pr),hunting=e.s==='hunt';
   if(e.wait>0){e.wait-=dt;return}
-  if(d<44&&p.safe<=0&&(dark||!roomLit(roomAt(e.x,e.y)))){G.mod--;p.safe=4;HL.burst=performance.now()+2500;G.shake=.6;G.grab=.65;S.eek(e);S.hurt();G.job=null;hide(8);if(G.mod>0)say(G.mod===1?'Den nafsade dig! Du klarar inte en gång till.':'Den nafsade dig! Mörkret är dess hemmaplan.');else end(false,'Modet tog slut. Du kröp ner under täcket och varelsen fick huset för sig själv.');return}
-  if(dark&&d<285+h*12&&p.safe<=0&&(sees(e.x,e.y,p.x,p.y)||hunting)){if(!hunting){e.s='hunt';e.path=null;e.k=0;S.grr(e);once('hunt','Den har sett dig. Lys på den!')}}else if(hunting){e.s='sneak';e.path=null}
+  if(d<44&&p.safe<=0&&(dark||!roomLit(roomAt(e.x,e.y)))){G.mod--;p.safe=4;HL.burst=performance.now()+2500;G.shake=.6;G.grab=.65;S.eek(e);S.hurt();G.job=null;hide(Math.max(5,8*G.N.vila));if(G.mod>0)say(G.mod===1?'Den nafsade dig! Du klarar inte en gång till.':'Den nafsade dig! Mörkret är dess hemmaplan.');else end(false,'Modet tog slut. Du kröp ner under täcket och varelsen fick huset för sig själv.');return}
+  if(dark&&d<(285+h*12)*G.N.syn&&p.safe<=0&&(sees(e.x,e.y,p.x,p.y)||hunting)){if(!hunting){e.s='hunt';e.path=null;e.k=0;S.grr(e);once('hunt','Den har sett dig. Lys på den!')}}else if(hunting){e.s='sneak';e.path=null}
   const slow=e.ex>0?.35:1;
-  if(e.s==='hunt'){e.k-=dt;if(e.k<=0||!e.path){e.path=path(e.x,e.y,p.x,p.y);if(e.path&&e.path.length>1)e.path.shift();e.k=.3}follow(e,(126+h*7)*slow,dt);return}
-  if(!e.tgt||!live(e.tgt)){const c=LIT.filter(live);e.g=0;if(!c.length){e.tgt=null;if(e.s==='gnaw'){e.s='sneak';e.path=null;e.k=0}e.k-=dt;if(e.k<=0||!e.path){e.path=path(e.x,e.y,p.x,p.y);e.k=1}follow(e,(92+h*6)*slow,dt);return}
+  if(e.s==='hunt'){e.k-=dt;if(e.k<=0||!e.path){e.path=path(e.x,e.y,p.x,p.y);if(e.path&&e.path.length>1)e.path.shift();e.k=.3}follow(e,Math.min(215,(126+h*7)*G.N.v)*slow,dt);return}
+  if(!e.tgt||!live(e.tgt)){const c=LIT.filter(live);e.g=0;if(!c.length){e.tgt=null;if(e.s==='gnaw'){e.s='sneak';e.path=null;e.k=0}e.k-=dt;if(e.k<=0||!e.path){e.path=path(e.x,e.y,p.x,p.y);e.k=1}follow(e,(92+h*6)*G.N.v*slow,dt);return}
     c.sort((a,b)=>hyp(a.b[0]-e.x,a.b[1]-e.y)-hyp(b.b[0]-e.x,b.b[1]-e.y));const mine=c.filter(l=>l.room===pr);e.tgt=mine.length&&Math.random()<.35?pick(mine):pick(c.slice(0,4));e.path=path(e.x,e.y,...e.tgt.b);if(!e.path){hide(2);return}}
-  if(e.s==='sneak'&&follow(e,(98+h*7)*slow,dt)){e.s='gnaw';e.g=0}
+  if(e.s==='sneak'&&follow(e,(98+h*7)*G.N.v*slow,dt)){e.s='gnaw';e.g=0}
   if(e.s==='gnaw'){
     const r=e.tgt;if(hyp(e.x-r.b[0],e.y-r.b[1])>40){e.s='sneak';e.path=path(e.x,e.y,...r.b);return}
-    if(roomLit(pr)&&pr===r.room&&d<80){S.eek(e);puff(e.x,e.y,'#2b1c46',12);hide(rnd(5,7));return}
+    if(roomLit(pr)&&pr===r.room&&d<80){S.eek(e);puff(e.x,e.y,'#2b1c46',12);hide(rnd(5,7)*G.N.vila);return}
     e.g+=dt;e.tick-=dt;r.fl=1;if(e.tick<=0){e.tick=rnd(.22,.4);S.gnaw(e);for(let i=0;i<4;i++)G.sparks.push({x:r.m[0]+r.m[2]*8,y:r.m[1]+r.m[3]*8,z:125,vx:r.m[2]*50+rnd(-50,50),vy:r.m[3]*50+rnd(-50,50),vz:rnd(0,110),t:.5,c:'#ffe28a'})}
     if(e.g<.1)once('gnaw',`Hör du gnaget? Den är vid säkringen till ${r.n}.`);
-    if(e.g>5){r.broke=true;S.pop(e);puff(r.m[0]+r.m[2]*8,r.m[1]+r.m[3]*8,'#ffe28a',10,125);say(`${r.n} slocknade.`);hide(rnd(3.500,6))}
+    if(e.g>G.N.gnag){r.broke=true;S.pop(e);puff(r.m[0]+r.m[2]*8,r.m[1]+r.m[3]*8,'#ffe28a',10,125);say(`${r.n} slocknade.`);hide(rnd(3.500,6)*G.N.vila)}
   }
 }
 function puff(x,y,c,n,z=80){for(let i=0;i<n*2;i++){const a=rnd(0,TAU),v=rnd(20,120);G.sparks.push({x,y,z:z+rnd(-20,20),vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(-20,120),t:rnd(.3,.8),c})}}
 function step(dt,inp){
   const p=G.p;G.t+=dt;const h=Math.min(6,G.t/HOUR|0);
-  if(h!==G.hour){G.hour=h;S.bell(Math.min(h===0?1:h,3));if(CAP[h]<CAP[h-1])say(`Klockan är ${clock().slice(0,2)}. Husbatteriet orkar bara ${CAP[h]} nu.`,4)}
+  if(h!==G.hour){G.hour=h;S.bell(Math.min(h===0?1:h,3));if(CAP[h]<CAP[h-1])say(`Klockan är ${clock().slice(0,2)}. Husbatteriet orkar bara ${CAP[h]+(G.N.cap||0)} nu.`,4)}
   if(G.t>=HOUR*7){end(true);return}
   // gå: x är sidled, y är framåt
   p.a+=inp.turn||0;if(inp.look!==undefined)p.a=inp.look;
@@ -285,15 +294,15 @@ function step(dt,inp){
   const pr=roomAt(p.x,p.y);
   if(roomLit(pr))p.bat=Math.min(1,p.bat+dt/11);else if(p.torch){p.bat=Math.max(0,p.bat-dt/38);if(p.bat<.25)once('bat','Ficklampan är snart tom. Den laddas i upplysta rum.')}
   // el
-  G.cap=CAP[h];G.load=G.main?LIT.filter(live).length+(G.hp?2:0)+(G.ev?2:0):0;
-  if(G.load>G.cap){if(G.overT===0){S.warn();say('Överlast! Släck något, annars går huvudsäkringen.')}const o=G.overT;G.overT+=dt;if((o|0)!==(G.overT|0))S.warn();if(G.overT>9){G.main=false;G.overT=0;HL.burst=performance.now()+2500;G.hp=G.ev=false;S.pop();G.shake=.4;say('Huvudsäkringen gick! Återställ den i tvättstugan.',5)}}else G.overT=0;
+  G.cap=CAP[h]+(G.N.cap||0);G.load=G.main?LIT.filter(live).length+(G.hp?2:0)+(G.ev?2:0):0;
+  if(G.load>G.cap){if(G.overT===0){S.warn();say('Överlast! Släck något, annars går huvudsäkringen.')}const o=G.overT;G.overT+=dt;if((o|0)!==(G.overT|0))S.warn();if(G.overT>G.N.last){G.main=false;G.overT=0;HL.burst=performance.now()+2500;G.hp=G.ev=false;S.pop();G.shake=.4;say('Huvudsäkringen gick! Återställ den i tvättstugan.',5)}}else G.overT=0;
   G.temp=clamp(G.temp+(G.hp&&G.main?.11:-.1)*dt,-10,22);if(G.ev&&G.main)G.car=Math.min(100,G.car+.66*dt);
   if(G.temp<12)once('cold','Det är kallt nu och du blir långsammare. Under 5 grader är det kört.');
   if(G.temp<=5){end(false,'Huset blev för kallt. Du fick gå över till grannen i raggsockor.');return}
   // jobb
   G.near=findNear();if(G.job){if(!G.near)G.job=null;else{const j=G.job,o=j.t;j.t+=dt;if((o*5|0)!==(j.t*5|0))S.click();if(j.t>=j.d){G.job=null;if(j.main){G.main=true;let k=0;for(const r of LIT)if(r.on&&!r.broke&&++k>G.cap-4)r.on=false;S.on();say('Strömmen är tillbaka. Värmepumpen och laddaren är avstängda.')}else{G.fuse--;j.r.broke=false;setRoom(j.r,true);S.on()}}}}
   // säkringar att hitta
-  G.nextItem-=dt;if(G.nextItem<=0){G.nextItem=13;if(G.items.length<3)spawnItem()}
+  G.nextItem-=dt;if(G.nextItem<=0){G.nextItem=G.N.ny;if(G.items.length<3)spawnItem()}
   G.items=G.items.filter(i=>{if(hyp(i.x-p.x,i.y-p.y)<52){G.fuse++;S.get();puff(i.x,i.y,'#ffb87c',7,40);return false}return true});
   creature(dt);if(!G.on)return;
   const d=e.s==='hide'?999:hyp(e.x-p.x,e.y-p.y);G.beat-=dt;if(G.beat<=0&&d<430&&!roomLit(pr)){S.beat(clamp(1.1-d/430,.15,.7));G.beat=.45+d/520}
@@ -1084,7 +1093,7 @@ const HAT=c=>`<svg class="${c}" viewBox="0 0 22 22"><circle cx="11" cy="3.500" r
 const last={};const put=(k,v,f)=>{if(last[k]!==v){last[k]=v;f(v)}},txt=(i,v)=>put(i,v,x=>$(i).textContent=x);
 function hud(){
   txt('clock',clock());const rm=roomAt(G.p.x,G.p.y);if(rm)txt('room',rm.n);txt('evs',G.car>=80?`Klar, ${Math.floor(G.car)} %`:`${Math.floor(G.car)} %, mål 80 %`);txt('temp',G.temp.toFixed(1).replace('.',',')+'°');put('tl',G.temp<12,v=>$('temp').className=v?'low':'');txt('car','Bil '+Math.floor(G.car)+' %');txt('fuse',G.fuse+' säkr.');put('fl',G.fuse<1,v=>$('fuse').className=v?'low':'');
-  put('mod',G.mod,v=>{$('mod').innerHTML=[0,1,2].map(i=>HAT(i<v?'':'gone')).join('');$('mod').setAttribute('aria-label','Mod '+v+' av 3')});
+  put('mod',G.mod+'/'+G.N.mod,()=>{const v=G.mod;$('mod').innerHTML=Array.from({length:G.N.mod},(_,i)=>HAT(i<v?'':'gone')).join('');$('mod').setAttribute('aria-label','Mod '+v+' av '+G.N.mod)});
   const rooms=G.load-(G.main?(G.hp?2:0)+(G.ev?2:0):0),over=G.load>G.cap;
   put('seg',[G.load,G.cap,rooms].join(),()=>{$('segs').innerHTML=Array.from({length:Math.max(8,G.load)},(_,i)=>`<i class="${i<G.load?(i>=G.cap?'o':i<rooms?'u':'v'):i>=G.cap?'x':''}"></i>`).join('');$('pnum').textContent=`${G.load} av ${G.cap}`});
   put('ov',over,v=>$('power').classList.toggle('over',v));txt('ptext',!G.main?'Huvudsäkringen har gått':over?`Överlast, smäller om ${Math.ceil(9-G.overT)} s`:'Husbatteriet');
@@ -1121,14 +1130,17 @@ $('pau').onclick=()=>pause(true);document.addEventListener('visibilitychange',()
 const STAR='<svg viewBox="0 0 30 30"><path d="M15 2l4 9 9.500 1-7 6.500 2 9.500L15 23l-8.500 5 2-9.500-7-6.500 9.500-1z" fill="#ffb87c"/></svg>';
 const INTRO=$('lead').textContent;
 $('keys').textContent=touch?'Vänster tumme går, höger tumme tittar. Ficklampan lyser dit du ser.':'WASD går, musen tittar, E eller klick använder, F ficklampa, 1 värmepump, 2 billaddare, Esc paus.';
-function best(){let b=0;try{b=+localStorage.getItem('sl3-best')||0}catch(e){}$('best').hidden=!b;$('best').textContent=`Ditt bästa: ${b} av 3 stjärnor`;return b}best();
-function card(title,lead,btn,how,stars){$('ttl').textContent=title;$('lead').textContent=lead;$('go').textContent=btn;$('how').hidden=!how;$('keys').hidden=!how;$('stars').hidden=!stars;$('stars').innerHTML=stars||'';$('card').hidden=false;$('hud').hidden=true;$('card').scrollTop=0;joyEnd();$('joy').hidden=true;$('go').focus({preventScroll:true})}
+const bkey=v=>v==='normal'?'sl3-best':'sl3-best-'+v;
+function best(v=niva){let b=0;try{b=+localStorage.getItem(bkey(v))||0}catch(e){}if(v===niva){$('best').hidden=!b;$('best').textContent=`Ditt bästa på ${NIVA[v].n}: ${b} av 3 stjärnor`}return b}best();
+$('niva').querySelector('div').innerHTML=Object.keys(NIVA).map(v=>`<label><input type="radio" name="niva" value="${v}"${v===niva?' checked':''}>${NIVA[v].n}</label>`).join('');$('nivt').textContent=NIVA[niva].t;
+$('niva').onchange=e=>{niva=e.target.value;try{localStorage.setItem('sl3-niva',JSON.stringify(niva))}catch(q){}$('nivt').textContent=NIVA[niva].t;best()};
+function card(title,lead,btn,how,stars){$('ttl').textContent=title;$('lead').textContent=lead;$('go').textContent=btn;$('how').hidden=!how;$('keys').hidden=!how;$('stars').hidden=!stars;$('stars').innerHTML=stars||'';$('niva').hidden=!!G.pause;$('card').hidden=false;$('hud').hidden=true;$('card').scrollTop=0;joyEnd();$('joy').hidden=true;$('go').focus({preventScroll:true})}
 function pause(on){if(on){if(!G.on)return;G.on=false;G.pause=true;lampsBack();if(locked())document.exitPointerLock();for(const k in K)K[k]=0;card('Paus','Varelsen väntar också.','Fortsätt',true)}else{G.pause=false;G.on=true;lock();lampsStart();$('card').hidden=true;$('hud').hidden=false;audio();if(document.activeElement)document.activeElement.blur()}}
 function end(win,why){
-  G.on=false;G.over=true;if(store('sl3-orig')){const g=G;if(!win)LIT.forEach(l=>l.on=false);setTimeout(()=>{if(G===g)lampsBack()},win?6000:3500)}G.dying=true;G.won=win;if(locked())document.exitPointerLock();setTimeout(()=>{G.dying=false},900);if(!win){S.lose();const h=clock();setTimeout(()=>card('Natten vann',`${why} Klockan var ${h}.`,'Försök igen',true),900);return}
+  G.on=false;G.over=true;if(store('sl3-orig')){const g=G;if(!win)LIT.forEach(l=>l.on=false);setTimeout(()=>{if(G===g)lampsBack()},win?6000:3500)}G.dying=true;G.won=win;if(locked())document.exitPointerLock();setTimeout(()=>{G.dying=false},900);if(!win){S.lose();const h=clock();setTimeout(()=>card('Natten vann',`${why} Klockan var ${h}. Nivå: ${NIVA[G.niva].n}.`,'Försök igen',true),900);return}
   S.win();const s=[[true,'Du höll ut till klockan sex'],[G.temp>=16,`Huset är varmt nog: ${G.temp.toFixed(1).replace('.',',')}° (mål 16°)`],[G.car>=80,`Bilen är laddad till ${Math.floor(G.car)} % (mål 80 %)`]],n=s.filter(x=>x[0]).length;
-  try{if(n>best())localStorage.setItem('sl3-best',n)}catch(e){}best();for(const r of LIT){r.on=true;r.broke=false}G.main=true;hide(1e9);
-  setTimeout(()=>card('God morgon',n===3?'Strömmen är tillbaka och allt gick vägen. Snyggt skött.':'Strömmen är tillbaka och varelsen har somnat i bastun.','Spela en natt till',false,s.map(x=>`<p class="${x[0]?'':'no'}">${STAR}<span>${x[1]}</span></p>`).join('')),900);
+  try{if(n>best(G.niva))localStorage.setItem(bkey(G.niva),n)}catch(e){}best();for(const r of LIT){r.on=true;r.broke=false}G.main=true;hide(1e9);
+  setTimeout(()=>card('God morgon',n===3?'Strömmen är tillbaka och allt gick vägen. Snyggt skött.':'Strömmen är tillbaka och varelsen har somnat.','Spela en natt till',false,s.map(x=>`<p class="${x[0]?'':'no'}">${STAR}<span>${x[1]}</span></p>`).join('')),900);
 }
 $('go').onclick=()=>{if(G.pause){pause(false);return}audio();fresh();G.on=true;turn=0;lock();lampsStart();$('card').hidden=true;$('hud').hidden=false;$('go').blur()};
 
@@ -1238,7 +1250,7 @@ addEventListener('pagehide',()=>{if(HL.run)lampsBack()});
 let prev=performance.now();
 function frame(now){requestAnimationFrame(frame);const raw=now-prev,dt=Math.min(.05,(now-prev)/1000);prev=now;const t=now/1000;if(G.on){step(dt,input(dt));hud();mini(t)}if(!G.pause)anim(dt);draw(t,dt);pace(raw);syncLamps()}
 requestAnimationFrame(frame);
-window.stromlost={S,LJ,BIT,gom,SC,CAM,RT,sattKam(){U.cam.value.copy(CAM.position);CAM.getWorldDirection(U.dir.value)},get G(){return G},step,act,flip,fresh,path,R,LIT,live,SPOTS,ROOMS,MAIN,RD,HL,present,get tri(){return present.tri},get QUAL(){return QUAL}};
+window.stromlost={S,LJ,NIVA,emerge,satt:v=>{niva=v},BIT,gom,SC,CAM,RT,sattKam(){U.cam.value.copy(CAM.position);CAM.getWorldDirection(U.dir.value)},get G(){return G},step,act,flip,fresh,path,R,LIT,live,SPOTS,ROOMS,MAIN,RD,HL,present,get tri(){return present.tri},get QUAL(){return QUAL}};
 }
 </script>
 </body>
