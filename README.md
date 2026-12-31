@@ -4,6 +4,8 @@ Ett mysryligt spel i förstaperson, i webbläsaren. Snöstormen har tagit ström
 
 Det finns fyra svårighetsgrader: Lätt, Normal, Svår och Mardröm. Varelsen dyker upp i ett slumpat mörkt rum.
 
+Under Grafik på startkortet går det att välja Enkel, Hög eller Max. Automatisk sänker effekterna om spelet börjar gå trögt.
+
 - Tänd, släck och byt säkringar vid dosorna på väggarna.
 - Dela husbatteriet mellan lamporna, värmepumpen och billaddaren.
 - Lys på varelsen så flyr den.
