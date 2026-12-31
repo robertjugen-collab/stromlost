@@ -1,0 +1,31 @@
+# Strömlöst
+
+Ett mysryligt spel i förstaperson, i webbläsaren. Snöstormen har tagit strömmen, något har vaknat i bastun och det äter säkringar. Håll ut till klockan sex.
+
+- Tänd, släck och byt säkringar vid dosorna på väggarna.
+- Dela husbatteriet mellan lamporna, värmepumpen och billaddaren.
+- Lys på varelsen så flyr den.
+
+Spelet fungerar med pekskärm eller med tangentbord och mus.
+
+## Köra spelet
+
+Lägg ut mappen på en webbserver, till exempel GitHub Pages: **Settings → Pages → Deploy from a branch → main → / (root)**.
+
+## Riktiga lampor (valfritt)
+
+Med en Homey Pro kan dina egna lampor följa spelet.
+
+1. Skapa en API-nyckel i Homeys webbapp under **Inställningar → API-nycklar**. Den behöver kunna läsa och styra enheter. Vill du använda en discolampas egen blinkeffekt behöver den även kunna starta flödeskort.
+2. Öppna **Homey-inställningar** i spelet, skriv Homeys lokala IP-adress och klistra in nyckeln.
+3. Välj vilken lampa som hör till vilken plats i huset.
+
+Telefonen eller datorn måste vara på samma nät som din Homey. Webbläsaren kan fråga om sidan får nå enheter på det lokala nätet.
+
+Adressen och nyckeln sparas bara i din webbläsare och skickas bara till din Homey. **Lägg aldrig in nyckeln i koden.** Knappen "Glöm min Homey" tar bort uppgifterna.
+
+Blinkande ljus kan utlösa epileptiska anfall. Blixtrandet går att stänga av i menyn.
+
+## Tredjepartskod
+
+`three.min.js` är [three.js](https://threejs.org) r160, MIT-licens.
