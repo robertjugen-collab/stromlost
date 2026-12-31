@@ -69,7 +69,7 @@ h1,h2,p{margin:0}
 #hstat{font-size:15px;color:var(--mut);margin-top:8px}#hback{margin-top:8px}
 #hblx{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin-top:8px}#hblx[hidden]{display:none}#hblx label{font-weight:700}#hblx select{min-height:48px;padding:0 12px;border-radius:12px;border:0;background:var(--line);color:inherit;font:inherit}#hblx p{grid-column:1/-1;font-size:14px;color:var(--mut)}
 #hlist{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:8px}#hlist label{display:flex;gap:10px;align-items:center;min-height:48px;line-height:1.15;font-weight:700}#hlist small{display:block;font-weight:400;font-size:13px;color:var(--mut)}#hlist input{width:22px;height:22px;accent-color:#e4ff6a;flex:none;margin:0}
-#hset,#lset{margin-top:10px}#homey summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#homey summary::before{content:'▸';margin-right:8px}#homey details[open] summary::before{content:'▾'}#homey details p{font-size:14px;color:var(--mut);margin:10px 0}#hform{display:grid;gap:6px}#hform label{font-weight:700}#hform button{margin-top:6px}#lset>label{display:block;font-weight:700;margin:8px 0 4px}#lvol{width:100%;height:44px;margin:0;accent-color:#e4ff6a}#lhog{display:grid;gap:8px}#homey #lhor{margin-top:8px;background:var(--eye);color:#1a1230}#hset input,#homey details select{width:100%;min-width:0;min-height:48px;padding:0 12px;border-radius:12px;border:0;background:var(--line);color:inherit;font:inherit}#hset #hlist label{display:block;margin-bottom:8px}#hset #hlist span{display:block;margin-bottom:4px}
+#hset,#lset{margin-top:10px}#homey summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#homey summary::before{content:'▸';margin-right:8px}#homey details[open] summary::before{content:'▾'}#homey details p{font-size:14px;color:var(--mut);margin:10px 0}#hform{display:grid;gap:6px}#hform label{font-weight:700}#hform button{margin-top:6px}#lset>label{display:block;font-weight:700;margin:8px 0 4px}#lvol{width:100%;height:44px;margin:0;accent-color:#e4ff6a}#lhog{display:grid;gap:10px}#lhog>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px}#lhog label{grid-column:1/-1;font-weight:700}#homey #lhog button{width:auto;padding:0 18px}#hset input,#homey details select{width:100%;min-width:0;min-height:48px;padding:0 12px;border-radius:12px;border:0;background:var(--line);color:inherit;font:inherit}#hset #hlist label{display:block;margin-bottom:8px}#hset #hlist span{display:block;margin-bottom:4px}
 #stars{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
 #stars p{display:flex;gap:10px;align-items:center;font-size:18px}#stars svg{width:30px;height:30px;flex:none}#stars .no{color:var(--mut)}#stars .no svg{opacity:.3}
 @media(max-width:640px) and (min-height:521px){#menu{top:calc(218px + var(--t))}}
@@ -99,7 +99,7 @@ h1,h2,p{margin:0}
   <div id="stars" hidden></div>
   <div id="homey"><button id="huse" aria-pressed="false" disabled>Riktiga lampor: av</button><div id="hblx" hidden><label for="hfx">Blixtrande lampor</label><select id="hfx"><option value="av">Av</option><option value="slow">Långsamt</option><option value="normal">Normalt</option><option value="fast">Snabbt</option></select><p>Blinkande ljus kan utlösa epileptiska anfall. Välj Av om någon i rummet är känslig.</p></div><p id="hstat" role="status">Vill du att dina riktiga lampor följer spelet? Anslut din Homey nedan.</p><button id="hback" hidden>Återställ lamporna</button>
   <details id="hset"><summary>Homey-inställningar</summary><form id="hform"><label for="hadr">Homeys IP-adress</label><input id="hadr" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="192.168.1.50"><label for="hkey">API-nyckel</label><input id="hkey" type="password" autocomplete="off" spellcheck="false"><button id="hgo">Anslut</button></form><p>Kräver Homey Pro och att du är på samma nät. Adress och nyckel sparas bara i den här webbläsaren och skickas bara till din Homey.</p><div id="hlist" hidden></div><button id="hglom" hidden>Glöm min Homey</button></details>
-  <details id="lset" hidden><summary>Högtalare (prov)</summary><label for="lval">Ljud</label><select id="lval"></select><label for="lvol">Volym <output id="lvut" for="lvol"></output></label><input id="lvol" type="range" min="1" max="30" value="10"><div id="lhog"></div><button id="lhor" hidden>Nu hör jag ljudet</button><p id="lstat" role="status"></p></details></div>
+  <details id="lset" hidden><summary>Högtalare</summary><button id="hlju" aria-pressed="false">Ljud i högtalarna: av</button><p>Varelsen hörs i rummet där den är. Är den i rummet bredvid hörs den svagt.</p><div id="lhog"></div><label for="lvol">Volym <output id="lvut" for="lvol"></output></label><input id="lvol" type="range" min="1" max="30" value="10"><label for="lval">Provljud</label><select id="lval"></select><p id="lstat" role="status"></p></details></div>
   <ul id="how">
     <li><svg viewBox="0 0 28 28"><rect x="8" y="3" width="12" height="22" rx="4" fill="#fbeedd"/><rect x="8" y="9" width="12" height="9" fill="#ff8f4d"/></svg><span>Tänd, släck och byt säkring vid lampans dosa på väggen. Kök och vardagsrum har tre lampor var. Nya säkringar ligger och glöder i rummen.</span></li>
     <li><svg viewBox="0 0 28 28"><rect x="2" y="8" width="22" height="13" rx="3" fill="none" stroke="#ffb87c" stroke-width="2.500"/><path d="M26 12v5" stroke="#ffb87c" stroke-width="3"/><path d="M6 12h4v5H6zM12 12h4v5h-4z" fill="#ffb87c"/></svg><span>Husbatteriet orkar mindre för varje timme. Dela det mellan lamporna, värmepumpen och billaddaren. Vid överlast går huvudsäkringen i tvättstugan.</span></li>
@@ -1102,20 +1102,34 @@ async function restore(){ // tillbaka till hur det var före spelet
   }catch(e){hsay(e.part?'En lampa kom inte tillbaka som den var.':herr(e)+' Lamporna är inte återställda.');$('hback').hidden=false}
 }
 function hui(){const b=$('huse');b.setAttribute('aria-pressed',HL.use);b.disabled=!HL.mcp||!REAL.length;b.textContent=HL.use?'Riktiga lampor: på':'Riktiga lampor: av';$('hblx').hidden=!HL.use;$('hlist').hidden=$('hglom').hidden=!HL.mcp}
-/* högtalarprov: Homey ber högtalaren hämta en ljudfil härifrån. Mäter hur lång tid det tar innan den hörs */
-const LTAK=30,LN={gnag:'Gnagande',knarr:'Knarr och tassande',morr:'Morrande',small:'Säkring som går',klocka:'Klockslag',skrik:'Skrik'},lsay=t=>$('lstat').textContent=t;let lt0=0,ltm=0,lcfg=null;
-$('lval').innerHTML=Object.keys(LN).map(k=>`<option value="${k}">${LN[k]}</option>`).join('');
-const lvol=v=>Math.min(LTAK,Math.max(1,Math.round(v)||10));
-{const v=lvol(store('sl3-ljud'));$('lvol').value=v;$('lvut').textContent=v+' %'}
-$('lvol').oninput=()=>{const v=lvol(+$('lvol').value);$('lvut').textContent=v+' %';store('sl3-ljud',v)};
-const lklar=()=>{clearTimeout(ltm);lt0=0;$('lhor').hidden=true;for(const b of $('lhog').children)b.disabled=false};
-function hogtalare(cfg,alla){lcfg=cfg;lklar();const box=$('lhog');box.textContent='';$('lset').hidden=!cfg;const h=alla.filter(d=>(d.capabilities||[]).includes('sonos_audio_clip'));
-  for(const d of h){const b=document.createElement('button');b.textContent='Prova '+d.name;b.onclick=()=>prova(d);box.append(b)}lsay(h.length?'Välj ett ljud och prova en högtalare i taget.':'Hittar inga Sonos-högtalare i Homey.')}
-async function prova(d){const u=new URL('ljud/'+$('lval').value+'.mp3',location.href);if(u.protocol!=='https:'){lsay('Högtalarna kan bara hämta ljuden när spelet ligger på webben, till exempel på GitHub Pages.');return}
-  for(const b of $('lhog').children)b.disabled=true;$('lhor').hidden=false;lsay(`Skickat till ${d.name}. Tryck så fort du hör ljudet.`);const t=lt0=performance.now();ltm=setTimeout(()=>{lklar();lsay('Hördes inget? Kontrollera att högtalaren är igång och höj volymen lite.')},15000);
-  const uri='homey:device:'+d.id,id=uri+':cloud_play_audio_clip';try{await hapi(lcfg,'POST',`flow/flowcardaction/${E(uri)}/${E(id)}/run`,{args:{url:u.href,volume:lvol(+$('lvol').value)}})}
-  catch(e){if(lt0===t){lklar();lsay(e.code==='behorighet'?'Nyckeln får inte starta flöden. Skapa en ny nyckel med den rättigheten och anslut igen.':e.code==='saknas'?'Homey hittar inte högtalaren.':herr(e))}}}
-$('lhor').onclick=()=>{const s=(performance.now()-lt0)/1000;lklar();lsay(`Fördröjning: ungefär ${s.toFixed(1).replace('.',',')} sekunder. `+(s<1.2?'Det räcker för alla ljud.':s<3?'Det räcker för knarr, gnagande och klockslag.':'Det är för långsamt för annat än stämningsljud.'))};
+/* högtalare: Homey ber Sonos hämta en ljudfil härifrån. Varelsen hörs i rummet där den är */
+const LTAK=30,LN={gnag:['Gnagande',2.6],knarr:['Knarr och tassande',2.8],morr:['Morrande',1.6],small:['Säkring som går',1.4],klocka:['Klockslag',3.2],skrik:['Skrik',1.2]},LD={klocka1:2.2,klocka2:2.6,vinst:2.4,forlust:2.4},LJ={cfg:null,on:false,rum:{},alla:[],till:{}},lsay=t=>$('lstat').textContent=t;
+$('lval').innerHTML=Object.keys(LN).map(k=>`<option value="${k}">${LN[k][0]}</option>`).join('');
+const lvol=v=>Math.min(LTAK,Math.max(1,Math.round(v)||10));let lv=lvol(store('sl3-ljud'));$('lvol').value=lv;$('lvut').textContent=lv+' %';
+$('lvol').oninput=()=>{lv=lvol(+$('lvol').value);$('lvut').textContent=lv+' %';store('sl3-ljud',lv)};
+const lurl=n=>new URL('ljud/'+n+'.mp3',location.href),lnat=()=>lurl('gnag').protocol==='https:',
+ klipp=(id,n,v)=>{const uri='homey:device:'+id,c=uri+':cloud_play_audio_clip';return hapi(LJ.cfg,'POST',`flow/flowcardaction/${E(uri)}/${E(c)}/run`,{args:{url:lurl(n).href,volume:lvol(v)}})},
+ lerr=e=>e.code==='behorighet'?'Nyckeln får inte starta flöden. Skapa en ny nyckel med den rättigheten och anslut igen.':e.code==='saknas'?'Homey hittar inte högtalaren.':herr(e);
+function lui(){const n=LJ.alla.filter(d=>LJ.rum[d.id]).length;if(!n)LJ.on=false;const b=$('hlju');b.disabled=!n;b.setAttribute('aria-pressed',LJ.on);b.textContent='Ljud i högtalarna: '+(LJ.on?'på':'av')}
+function hogtalare(cfg,alla){LJ.cfg=cfg;LJ.on=false;LJ.till={};$('lset').hidden=!cfg;const box=$('lhog'),gissa=n=>({'kök':'kok',badrum:'bad',toalett:'toa',vardagsrum:'vard',sovrum:'sov',hall:'hall',tvätt:'tvatt'})[(n.toLowerCase().match(/kök|badrum|toalett|vardagsrum|sovrum|hall|tvätt/)||[])[0]]||'',val=store('sl3-hog')||{};box.textContent='';LJ.rum={};
+  LJ.alla=alla.filter(d=>(d.capabilities||[]).includes('sonos_audio_clip'));
+  for(const d of LJ.alla){LJ.rum[d.id]=val[d.id]??gissa(d.name);const w=document.createElement('div'),l=document.createElement('label'),s=document.createElement('select'),b=document.createElement('button');l.textContent=d.name;l.htmlFor=s.id='lj-'+d.id;
+    for(const[v,t]of[['','Används inte'],...ROOMS.map(q=>[q.id,q.n])]){const o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)}s.value=LJ.rum[d.id];if(s.selectedIndex<0)s.value=LJ.rum[d.id]='';
+    s.onchange=()=>{LJ.rum[d.id]=s.value;store('sl3-hog',LJ.rum);lui()};b.textContent='Prova';b.setAttribute('aria-label','Prova '+d.name);
+    b.onclick=async()=>{if(!lnat()){lsay('Högtalarna kan bara hämta ljuden när spelet ligger på webben.');return}b.disabled=true;try{await klipp(d.id,$('lval').value,lv);lsay('Skickat till '+d.name+'.')}catch(e){lsay(lerr(e))}setTimeout(()=>b.disabled=false,1500)};w.append(l,s,b);box.append(w)}
+  lsay(LJ.alla.length?'':'Hittar inga Sonos-högtalare i Homey.');lui()}
+$('hlju').onclick=()=>{if(!LJ.on&&!lnat()){lsay('Högtalarna kan bara hämta ljuden när spelet ligger på webben.');return}LJ.on=!LJ.on;LJ.till={};lsay(LJ.on?'Spelets ljud hörs i högtalarna nästa gång du spelar.':'Högtalarna är tysta.');lui()};
+/* viktiga ljud får avbryta efter en sekund, andra väntar tills högtalaren är ledig. Inget köas, för sena ljud vore fel ledtråd */
+function lspel(d,n,v,vikt){const t=performance.now(),q=LJ.till[d.id]||{fri:0,start:-1e9};if(q.av||q.upp||(vikt?t-q.start<1000:t<q.fri))return;LJ.till[d.id]={start:t,fri:t+((LN[n]?LN[n][1]:LD[n])+(n==='gnag'?1.2:.4))*1000,upp:true,fel:q.fel||0};const m=LJ.till[d.id];
+  klipp(d.id,n,v).then(()=>{m.fel=0},e=>{if(++m.fel<3)return;m.av=true;if(LJ.on&&LJ.alla.every(q=>!LJ.rum[q.id]||LJ.till[q.id]&&LJ.till[q.id].av)){LJ.on=false;lui();lsay(lerr(e));if(G.on)say('Högtalarna svarar inte. Ljudet fortsätter här.')}}).finally(()=>{m.upp=false})}
+/* grannrum: ytterkanterna möts längs minst 30 cm */
+const GRANN=(a,b)=>{const m=[a,b].map(q=>{const X=q.p.map(p=>p[0]),Y=q.p.map(p=>p[1]);return[Math.min(...X),Math.max(...X),Math.min(...Y),Math.max(...Y)]}),o=i=>Math.min(m[0][i+1],m[1][i+1])-Math.max(m[0][i],m[1][i]);return Math.min(o(0),o(2))>-20&&Math.max(o(0),o(2))>30};
+function lplats(n,o,vikt){if(!LJ.on||muted||!G.on)return;const x=o.x??o[0],y=o.y??o[1],h=roomAt(x,y);for(const d of LJ.alla){const q=R[LJ.rum[d.id]];if(!q)continue;if(q===h){lspel(d,n,lv,vikt);continue}
+  if(h&&GRANN(h,q))lspel(d,n,lv*.4,vikt)}}
+function lalla(n){if(LJ.on&&!muted)for(const d of LJ.alla)if(LJ.rum[d.id])lspel(d,n,lv,true)}
+{const koppla=(k,f)=>{const o=S[k];S[k]=(...a)=>{o(...a);f(...a)}};
+ koppla('gnaw',x=>x&&lplats('gnag',x));koppla('creak',x=>x&&lplats('knarr',x));koppla('grr',x=>x&&lplats('morr',x,true));koppla('eek',x=>x&&lplats('skrik',x,true));koppla('pop',x=>x?lplats('small',x,true):lalla('small'));
+ koppla('bell',n=>{if(!LJ.on||muted||!G.on)return;const d=LJ.alla.find(q=>LJ.rum[q.id]==='kok')||LJ.alla.find(q=>LJ.rum[q.id]);if(d)lspel(d,n>2?'klocka':'klocka'+n,lv)});koppla('win',()=>lalla('vinst'));koppla('lose',()=>lalla('forlust'))}
 function koppla(){const v=store('sl3-dev')||{};for(const l of LIT)l.dev=v[l.id];REAL=LIT.filter(l=>l.dev);HL.pick={};for(const l of REAL)HL.pick[l.id]=true;if(!REAL.length)HL.use=false}
 function valj(alla){const box=$('hlist');box.textContent='';for(const l of LIT){const w=document.createElement('label'),s=document.createElement('select'),n=document.createElement('span');n.textContent=l.n;s.id='lp-'+l.id;
     for(const d of[{id:'',n:'Ingen lampa'},...alla]){const o=document.createElement('option');o.value=d.id;o.textContent=d.n;s.append(o)}s.value=l.dev||'';
@@ -1124,7 +1138,7 @@ const klar=()=>hsay(REAL.length?'Homey är redo. Slå på om lamporna ska vara m
 async function anslut(cfg){hsay('Ansluter till Homey …');const alla=await enheter(cfg);HL.mcp=kopp(cfg);valj(lampor(alla));hogtalare(cfg,alla);koppla();klar();if(store('sl3-orig')){hsay('Lamporna återställdes inte helt förra gången.');$('hback').hidden=false}hui()}
 $('hform').onsubmit=async ev=>{ev.preventDefault();const adr=hadr($('hadr').value),nyckel=$('hkey').value.trim();if(!adr){hsay('Skriv Homeys lokala IP-adress, till exempel 192.168.1.50.');return}if(!nyckel){hsay('Klistra in din API-nyckel.');return}
   $('hgo').disabled=true;try{await anslut({adr,nyckel});store('sl3-homey',{adr,nyckel});$('hkey').value='';$('hadr').value=adr.slice(8)}catch(e){hsay(herr(e))}$('hgo').disabled=false};
-$('hglom').onclick=async()=>{if(store('sl3-orig')){await lampsBack();if(store('sl3-orig'))return}for(const k of['sl3-homey','sl3-dev','sl3-fx','sl3-ljud'])store(k,null);HL.mcp=null;HL.use=false;koppla();hogtalare(null,[]);$('hadr').value=$('hkey').value='';hsay('Adress, nyckel och lampval är borttagna från den här webbläsaren.');hui()};
+$('hglom').onclick=async()=>{if(store('sl3-orig')){await lampsBack();if(store('sl3-orig'))return}for(const k of['sl3-homey','sl3-dev','sl3-fx','sl3-ljud','sl3-hog'])store(k,null);HL.mcp=null;HL.use=false;koppla();hogtalare(null,[]);$('hadr').value=$('hkey').value='';hsay('Adress, nyckel och lampval är borttagna från den här webbläsaren.');hui()};
 $('huse').onclick=()=>{HL.use=!HL.use;hsay(HL.use?'Lamporna följer spelet och återställs när du pausar eller slutar.':'Spelet rör inga lampor.');hui()};
 $('hfx').value=HL.fx;$('hfx').onchange=ev=>{HL.fx=ev.target.value;store('sl3-blixt',HL.fx)};
 $('hback').onclick=lampsBack;hui();
@@ -1134,7 +1148,7 @@ addEventListener('pagehide',()=>{if(HL.run)lampsBack()});
 let prev=performance.now();
 function frame(now){requestAnimationFrame(frame);const raw=now-prev,dt=Math.min(.05,(now-prev)/1000);prev=now;const t=now/1000;if(G.on){step(dt,input(dt));hud();mini(t)}if(!G.pause)anim(dt);draw(t,dt);pace(raw);syncLamps()}
 requestAnimationFrame(frame);
-window.stromlost={BIT,gom,SC,CAM,RT,sattKam(){U.cam.value.copy(CAM.position);CAM.getWorldDirection(U.dir.value)},get G(){return G},step,act,flip,fresh,path,R,LIT,live,SPOTS,ROOMS,MAIN,RD,HL,present,get tri(){return present.tri},get QUAL(){return QUAL}};
+window.stromlost={S,LJ,BIT,gom,SC,CAM,RT,sattKam(){U.cam.value.copy(CAM.position);CAM.getWorldDirection(U.dir.value)},get G(){return G},step,act,flip,fresh,path,R,LIT,live,SPOTS,ROOMS,MAIN,RD,HL,present,get tri(){return present.tri},get QUAL(){return QUAL}};
 }
 </script>
 </body>

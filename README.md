@@ -22,9 +22,11 @@ Med en Homey Pro kan dina egna lampor följa spelet.
 
 Telefonen eller datorn måste vara på samma nät som din Homey. Webbläsaren kan fråga om sidan får nå enheter på det lokala nätet.
 
-### Högtalare (prov)
+### Högtalare
 
-Under **Högtalare (prov)** kan du spela spelets ljud på Sonos-högtalare som finns i Homey och mäta fördröjningen. Nyckeln måste få starta flöden, och spelet måste ligga på webben så att högtalarna kan hämta filerna i `ljud/`. Volymen kan aldrig bli högre än 30 %.
+Sonos-högtalare som finns i Homey kan spela spelets ljud. Varelsen hörs i rummet där den är, och svagt om den är i rummet bredvid. Välj rum för varje högtalare under **Högtalare** och slå på **Ljud i högtalarna**.
+
+Nyckeln måste få starta flöden, och spelet måste ligga på webben så att högtalarna kan hämta filerna i `ljud/`. Volymen kan aldrig bli högre än 30 %.
 
 Adressen och nyckeln sparas bara i din webbläsare och skickas bara till din Homey. **Lägg aldrig in nyckeln i koden.** Knappen "Glöm min Homey" tar bort uppgifterna.
 
