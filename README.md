@@ -22,6 +22,10 @@ Med en Homey Pro kan dina egna lampor följa spelet.
 
 Telefonen eller datorn måste vara på samma nät som din Homey. Webbläsaren kan fråga om sidan får nå enheter på det lokala nätet.
 
+### Högtalare (prov)
+
+Under **Högtalare (prov)** kan du spela spelets ljud på Sonos-högtalare som finns i Homey och mäta fördröjningen. Nyckeln måste få starta flöden, och spelet måste ligga på webben så att högtalarna kan hämta filerna i `ljud/`. Volymen kan aldrig bli högre än 30 %.
+
 Adressen och nyckeln sparas bara i din webbläsare och skickas bara till din Homey. **Lägg aldrig in nyckeln i koden.** Knappen "Glöm min Homey" tar bort uppgifterna.
 
 Blinkande ljus kan utlösa epileptiska anfall. Blixtrandet går att stänga av i menyn.
